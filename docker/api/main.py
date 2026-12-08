@@ -2,6 +2,7 @@ import sqlite3
 from datetime import datetime
 from fastapi import FastAPI
 from pydantic import BaseModel
+from fastapi.responses import FileResponse
 
 DB_PATH = "/data/parking.db"
 
@@ -95,3 +96,7 @@ def list_slots():
     rows = conn.execute("SELECT * FROM slots ORDER BY slot").fetchall()
     conn.close()
     return [dict(r) for r in rows]
+
+@app.get("/")
+def dashboard():
+    return FileResponse("static/index.html")

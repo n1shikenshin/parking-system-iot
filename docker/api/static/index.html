@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Smart Parking</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #f2f2f2; margin: 20px; }
+    h1 { margin-bottom: 5px; }
+    .slots { display: flex; gap: 15px; margin: 20px 0; }
+    .slot { width: 120px; padding: 20px; text-align: center; color: white;
+            border-radius: 8px; font-size: 18px; }
+    .FREE { background: #2e9e4f; }
+    .OCC  { background: #d23b3b; }
+    table { border-collapse: collapse; width: 100%; background: white; }
+    th, td { border: 1px solid #ccc; padding: 8px; text-align: left; }
+    th { background: #333; color: white; }
+  </style>
+</head>
+<body>
+  <h1>Smart Parking System</h1>
+  <p id="summary"></p>
+
+  <div class="slots" id="slots"></div>
+
+  <h2>Recent events</h2>
+  <table>
+    <thead>
+      <tr><th>Time</th><th>Type</th><th>PIN</th><th>Slot</th><th>Fee (RM)</th></tr>
+    </thead>
+    <tbody id="events"></tbody>
+  </table>
+
+  <script>
+    async function refresh() {
+      const slots = await (await fetch("/slots")).json();
+      const events = await (await fetch("/events")).json();
+
+      const free = slots.filter(s => s.state === "FREE").length;
+      document.getElementById("summary").textContent =
+        "Free slots: " + free + " / " + slots.length;
+
+      document.getElementById("slots").innerHTML = slots.map(s =>
+        '<div class="slot ' + s.state + '">Slot ' + s.slot + '<br>' + s.state + '</div>'
+      ).join("");
+
+      document.getElementById("events").innerHTML = events.map(e =>
+        "<tr><td>" + e.time + "</td><td>" + e.type + "</td><td>" +
+        (e.pin ?? "") + "</td><td>" + (e.slot ?? "") + "</td><td>" +
+        (e.fee ?? "") + "</td></tr>"
+      ).join("");
+    }
+
+    refresh();
+    setInterval(refresh, 2000);   // update every 2 seconds
+  </script>
+</body>
+</html>
