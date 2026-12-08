@@ -10,3 +10,4 @@
 ..\..\..\documents\keil\smpl_7seg\keil\main.o: C:\Nuvoton\NUC140BSP_EDU\Library\NUC1xx\Include\SYS.h
 ..\..\..\documents\keil\smpl_7seg\keil\main.o: C:\Nuvoton\NUC140BSP_EDU\Library\NUC1xx-LB_002\Include\LCD.h
 ..\..\..\documents\keil\smpl_7seg\keil\main.o: C:\Nuvoton\NUC140BSP_EDU\Library\NUC1xx-LB_002\Include\Scankey.h
+..\..\..\documents\keil\smpl_7seg\keil\main.o: C:\Nuvoton\NUC140BSP_EDU\Library\NUC1xx-LB_002\Include\Seven_Segment.h
