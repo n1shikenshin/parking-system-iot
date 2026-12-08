@@ -1,0 +1,17 @@
+--cpu Cortex-M0
+"..\..\..\documents\keil\smpl_7seg\keil\core_cm0.o"
+"..\..\..\documents\keil\smpl_7seg\keil\system_nuc1xx.o"
+"..\..\..\documents\keil\smpl_7seg\keil\startup_nuc1xx.o"
+"..\..\..\documents\keil\smpl_7seg\keil\seven_segment.o"
+"..\..\..\documents\keil\smpl_7seg\keil\main.o"
+"..\..\..\documents\keil\smpl_7seg\keil\scankey.o"
+"..\..\..\documents\keil\smpl_7seg\keil\lcd.o"
+"..\..\..\documents\keil\smpl_7seg\keil\2dgraphics.o"
+"..\..\..\documents\keil\smpl_7seg\keil\uart.o"
+"..\..\..\documents\keil\smpl_7seg\keil\gpio.o"
+"..\..\..\documents\keil\smpl_7seg\keil\sys.o"
+"..\..\..\documents\keil\smpl_7seg\keil\spi.o"
+--ro-base 0x00000000 --entry 0x00000000 --rw-base 0x20000000 --entry Reset_Handler --first __Vectors --strict
+--map --first='startup_NUC1xx.o(RESET)' --datacompressor=off --info=inline --entry Reset_Handler --summary_stderr --info summarysizes --map --load_addr_map_info --xref --callgraph --symbols
+--info sizes --info totals --info unused --info veneers
+--list "..\..\..\Documents\keil\Smpl_7seg\Keil\proj_7seg.map" -o ..\..\..\Documents\keil\Smpl_7seg\Keil\proj_7seg.axf

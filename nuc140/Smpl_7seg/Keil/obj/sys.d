@@ -1,0 +1,9 @@
+..\..\..\documents\keil\smpl_7seg\keil\obj\sys.o: C:\Nuvoton\NUC140BSP_EDU\Library\NUC1xx\Source\SYS.c
+..\..\..\documents\keil\smpl_7seg\keil\obj\sys.o: C:\Users\sxkye\AppData\Local\Keil_v5\ARM\ARMCC\Bin\..\include\stdio.h
+..\..\..\documents\keil\smpl_7seg\keil\obj\sys.o: C:\Nuvoton\NUC140BSP_EDU\Library\NUC1xx\Include\SYS.h
+..\..\..\documents\keil\smpl_7seg\keil\obj\sys.o: C:\Nuvoton\NUC140BSP_EDU\Library\Device\Nuvoton\NUC1xx\Include\NUC1xx.h
+..\..\..\documents\keil\smpl_7seg\keil\obj\sys.o: C:\Nuvoton\NUC140BSP_EDU\Library\CMSIS\Include\core_cm0.h
+..\..\..\documents\keil\smpl_7seg\keil\obj\sys.o: C:\Users\sxkye\AppData\Local\Keil_v5\ARM\ARMCC\Bin\..\include\stdint.h
+..\..\..\documents\keil\smpl_7seg\keil\obj\sys.o: C:\Nuvoton\NUC140BSP_EDU\Library\Device\Nuvoton\NUC1xx\Include\system_NUC1xx.h
+..\..\..\documents\keil\smpl_7seg\keil\obj\sys.o: C:\Nuvoton\NUC140BSP_EDU\Library\Device\Nuvoton\NUC1xx\Include\SysInfra.h
+..\..\..\documents\keil\smpl_7seg\keil\obj\sys.o: C:\Nuvoton\NUC140BSP_EDU\Library\Device\Nuvoton\NUC1xx\Include\ModuleID.h
