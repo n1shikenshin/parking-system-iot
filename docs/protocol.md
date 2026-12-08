@@ -11,8 +11,7 @@
 
 | Message | Meaning | Example |
 |---|---|---|
-| PIN,<pin> | Driver entered a PIN to enter | PIN,4821 |
-| EXIT,<pin> | Driver entered a PIN to leave | EXIT,4821 |
+| PIN,<pin> | Driver entered a PIN (LPC1768 decides entry or exit) | PIN,4821 |
 | ALARM | 3 wrong PINs in a row | ALARM |
 
 ## LPC1768 -> NUC140
