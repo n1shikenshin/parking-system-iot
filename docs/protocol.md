@@ -42,3 +42,5 @@ LPC1768 -> NUC140  :  FREE,2
 LPC1768 -> PC      :  EVT,ENTRY,4821,3
 (car parks, sensor 3 changes)
 LPC1768 -> PC      :  SLOT,3,OCC
+
+The NUC140 sends ALARM after 3 DENIED replies in a row.
