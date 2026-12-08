@@ -8,3 +8,5 @@
 ..\..\..\documents\keil\smpl_7seg\keil\main.o: C:\Nuvoton\NUC140BSP_EDU\Library\Device\Nuvoton\NUC1xx\Include\ModuleID.h
 ..\..\..\documents\keil\smpl_7seg\keil\main.o: C:\Nuvoton\NUC140BSP_EDU\Library\NUC1xx\Include\GPIO.h
 ..\..\..\documents\keil\smpl_7seg\keil\main.o: C:\Nuvoton\NUC140BSP_EDU\Library\NUC1xx\Include\SYS.h
+..\..\..\documents\keil\smpl_7seg\keil\main.o: C:\Nuvoton\NUC140BSP_EDU\Library\NUC1xx-LB_002\Include\LCD.h
+..\..\..\documents\keil\smpl_7seg\keil\main.o: C:\Nuvoton\NUC140BSP_EDU\Library\NUC1xx-LB_002\Include\Scankey.h
