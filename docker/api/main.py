@@ -183,3 +183,33 @@ def pricing(date: str | None = None):
         rate, reason = 0.0, "Public holiday: " + h["name"] + " (free)"
 
     return {"rate": rate, "reason": reason, "holiday": h, "weather": w}
+
+# ---------- statistics for the dashboard ----------
+@app.get("/stats")
+def stats():
+    conn = get_db()
+    totals = conn.execute("""
+        SELECT
+            COALESCE(SUM(CASE WHEN type = 'EXIT' THEN fee END), 0) AS revenue,
+            SUM(type = 'ENTRY') AS entries,
+            SUM(type = 'EXIT')  AS exits,
+            SUM(type = 'ALARM') AS alarms
+        FROM events
+    """).fetchone()
+    rows = conn.execute("""
+        SELECT substr(time, 12, 2) AS hour, COUNT(*) AS n
+        FROM events WHERE type = 'ENTRY' GROUP BY hour
+    """).fetchall()
+    conn.close()
+
+    by_hour = [0] * 24
+    for r in rows:
+        by_hour[int(r["hour"])] = r["n"]
+
+    return {
+        "revenue": round(totals["revenue"], 2),
+        "entries": totals["entries"] or 0,
+        "exits": totals["exits"] or 0,
+        "alarms": totals["alarms"] or 0,
+        "by_hour": by_hour,
+    }

@@ -4,69 +4,234 @@
 <head>
   <meta charset="utf-8">
   <title>Smart Parking</title>
+
   <style>
-    body { font-family: Arial, sans-serif; background: #f2f2f2; margin: 20px; }
-    h1 { margin-bottom: 5px; }
-    .slots { display: flex; gap: 15px; margin: 20px 0; }
-    .slot { width: 120px; padding: 20px; text-align: center; color: white;
-            border-radius: 8px; font-size: 18px; }
-    .FREE { background: #2e9e4f; }
-    .OCC  { background: #d23b3b; }
-    table { border-collapse: collapse; width: 100%; background: white; }
-    th, td { border: 1px solid #ccc; padding: 8px; text-align: left; }
-    th { background: #333; color: white; }
+    body {
+      font-family: Arial, sans-serif;
+      background: #f2f2f2;
+      margin: 20px;
+    }
+
+    h1 {
+      margin-bottom: 5px;
+    }
+
+    .slots {
+      display: flex;
+      gap: 15px;
+      margin: 20px 0;
+    }
+
+    .slot {
+      width: 120px;
+      padding: 20px;
+      text-align: center;
+      color: white;
+      border-radius: 8px;
+      font-size: 18px;
+    }
+
+    .FREE {
+      background: #2e9e4f;
+    }
+
+    .OCC {
+      background: #d23b3b;
+    }
+
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      background: white;
+    }
+
+    th, td {
+      border: 1px solid #ccc;
+      padding: 8px;
+      text-align: left;
+    }
+
+    th {
+      background: #333;
+      color: white;
+    }
+
+    .cards {
+      display: flex;
+      gap: 15px;
+      margin: 10px 0 20px;
+      flex-wrap: wrap;
+    }
+
+    .card {
+      background: white;
+      padding: 12px 20px;
+      border-radius: 8px;
+    }
+
+    .card b {
+      display: block;
+      font-size: 22px;
+    }
+
+    canvas {
+      background: white;
+      border-radius: 8px;
+      max-width: 100%;
+    }
   </style>
 </head>
+
 <body>
+
   <h1>Smart Parking System</h1>
+
   <p id="summary"></p>
   <p id="weather"></p>
   <p id="pricing"></p>
 
+  <!-- Statistics Cards -->
+  <div class="cards" id="cards"></div>
+
+  <!-- Entries Chart -->
+  <h2>Entries by hour of day</h2>
+  <canvas id="chart" width="720" height="220"></canvas>
+
+  <!-- Parking Slots -->
   <div class="slots" id="slots"></div>
 
+  <!-- Recent Events -->
   <h2>Recent events</h2>
+
   <table>
     <thead>
-      <tr><th>Time</th><th>Type</th><th>PIN</th><th>Slot</th><th>Fee (RM)</th></tr>
+      <tr>
+        <th>Time</th>
+        <th>Type</th>
+        <th>PIN</th>
+        <th>Slot</th>
+        <th>Fee (RM)</th>
+      </tr>
     </thead>
+
     <tbody id="events"></tbody>
   </table>
 
   <script>
+
+    // Draw entries chart
+    function drawChart(byHour) {
+
+      const c = document.getElementById("chart");
+      const g = c.getContext("2d");
+
+      g.clearRect(0, 0, c.width, c.height);
+
+      const max = Math.max(1, ...byHour);
+      const left = 30, bottom = 190, h = 160;
+      const bw = (c.width - left - 10) / 24;
+
+      g.font = "11px Arial";
+
+      byHour.forEach((n, i) => {
+
+        const bh = (n / max) * h;
+
+        g.fillStyle = "#2b7de9";
+        g.fillRect(left + i * bw + 2, bottom - bh, bw - 4, bh);
+
+        g.fillStyle = "#333";
+
+        if (i % 3 === 0) {
+          g.fillText(i + ":00", left + i * bw, bottom + 14);
+        }
+
+        if (n > 0) {
+          g.fillText(n, left + i * bw + 4, bottom - bh - 4);
+        }
+
+      });
+    }
+
+
+    // Refresh dashboard data
     async function refresh() {
+
       const slots = await (await fetch("/slots")).json();
       const events = await (await fetch("/events")).json();
 
+      // Parking availability
       const free = slots.filter(s => s.state === "FREE").length;
+
       document.getElementById("summary").textContent =
         "Free slots: " + free + " / " + slots.length;
 
+
+      // Display parking slots
       document.getElementById("slots").innerHTML = slots.map(s =>
-        '<div class="slot ' + s.state + '">Slot ' + s.slot + '<br>' + s.state + '</div>'
+        '<div class="slot ' + s.state + '">Slot ' +
+        s.slot + '<br>' + s.state + '</div>'
       ).join("");
 
+
+      // Display recent events
       document.getElementById("events").innerHTML = events.map(e =>
-        "<tr><td>" + e.time + "</td><td>" + e.type + "</td><td>" +
-        (e.pin ?? "") + "</td><td>" + (e.slot ?? "") + "</td><td>" +
-        (e.fee ?? "") + "</td></tr>"
+        "<tr><td>" + e.time + "</td><td>" + e.type +
+        "</td><td>" + (e.pin ?? "") +
+        "</td><td>" + (e.slot ?? "") +
+        "</td><td>" + (e.fee ?? "") +
+        "</td></tr>"
       ).join("");
+
 
       // Weather information
       const w = await (await fetch("/weather")).json();
+
       document.getElementById("weather").textContent = w.error
         ? "Weather unavailable"
         : w.city + ": " + w.temperature + " °C" +
           (w.raining ? ", raining" : ", dry") +
           " | Rate: RM " + w.rate.toFixed(2) + " per minute" +
           (w.raining ? " (rain discount)" : "");
-          const p = await (await fetch("/pricing")).json();
-          document.getElementById("pricing").textContent =
-           "Current rate: RM " + p.rate.toFixed(2) + " per minute (" + p.reason + ")";      
+
+
+      // Pricing information
+      const p = await (await fetch("/pricing")).json();
+
+      document.getElementById("pricing").textContent =
+        "Current rate: RM " + p.rate.toFixed(2) +
+        " per minute (" + p.reason + ")";
+
+
+      // Statistics cards and chart
+      const st = await (await fetch("/stats")).json();
+
+      document.getElementById("cards").innerHTML =
+        '<div class="card">Revenue<b>RM ' +
+        st.revenue.toFixed(2) + '</b></div>' +
+
+        '<div class="card">Entries<b>' +
+        st.entries + '</b></div>' +
+
+        '<div class="card">Exits<b>' +
+        st.exits + '</b></div>' +
+
+        '<div class="card">Alarms<b>' +
+        st.alarms + '</b></div>';
+
+      // Draw hourly entries chart
+      drawChart(st.by_hour);
+
     }
 
+
+    // Initial refresh
     refresh();
-    setInterval(refresh, 2000);   // update every 2 seconds
+
+    // Update dashboard every 2 seconds
+    setInterval(refresh, 2000);
+
   </script>
+
 </body>
 </html>
