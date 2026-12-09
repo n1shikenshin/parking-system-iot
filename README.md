@@ -190,4 +190,5 @@ NUC140 and mbed talk in text lines ending with a newline. See `docs/protocol.md`
 - [ ] Type `1234`: slot 4 turns red. Type it again: the fee shows and the slot frees
 - [ ] Turn knob 1 up: slot 1 turns red and the free count drops
 - [ ] Fill the car park, then try one more PIN: "Car park full"
-- [ ] Type a wrong PIN three times: the alarm effect and the dashboard banner
+- [ ] Type a wrong PIN three times: the alarm effect and the dashboard banner#   p a r k i n g - s y s t e m - i o t  
+ 
