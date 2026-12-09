@@ -1,6 +1,6 @@
 import sys
-import time
 import requests
+import serial
 
 API = "http://localhost:8000"
 
@@ -16,7 +16,6 @@ def handle_line(line):
 
     try:
         if kind == "SLOT" and len(parts) == 3:
-            # SLOT,2,OCC
             requests.post(API + "/slot",
                           json={"slot": int(parts[1]), "state": parts[2]},
                           timeout=3)
@@ -25,19 +24,16 @@ def handle_line(line):
         elif kind == "EVT" and len(parts) >= 2:
             sub = parts[1]
             if sub == "ENTRY" and len(parts) == 4:
-                # EVT,ENTRY,4821,3
                 requests.post(API + "/event",
                               json={"type": "ENTRY", "pin": parts[2],
                                     "slot": int(parts[3])},
                               timeout=3)
             elif sub == "EXIT" and len(parts) == 4:
-                # EVT,EXIT,4821,2.00
                 requests.post(API + "/event",
                               json={"type": "EXIT", "pin": parts[2],
                                     "fee": float(parts[3])},
                               timeout=3)
             elif sub == "ALARM":
-                # EVT,ALARM
                 requests.post(API + "/event", json={"type": "ALARM"}, timeout=3)
             else:
                 print("Unknown EVT message:", line)
@@ -52,14 +48,25 @@ def handle_line(line):
 
 
 def run_fake():
-    """Type protocol lines by hand to test without hardware."""
     print("FAKE MODE. Type protocol lines, e.g. SLOT,2,OCC  (Ctrl+C to quit)")
     while True:
         handle_line(input("> "))
 
 
+def run_serial(port):
+    print("Opening", port, "at 9600 baud. Ctrl+C to quit.")
+    with serial.Serial(port, 9600, timeout=1) as ser:
+        while True:
+            raw = ser.readline()
+            if raw:
+                handle_line(raw.decode("ascii", errors="ignore"))
+
+
 if __name__ == "__main__":
-    if len(sys.argv) > 1 and sys.argv[1] == "fake":
+    if len(sys.argv) < 2:
+        print("Usage:  python bridge.py fake")
+        print("        python bridge.py COM5     (your mbed's port)")
+    elif sys.argv[1] == "fake":
         run_fake()
     else:
-        print("Real serial mode not added yet. Run:  python bridge.py fake")
+        run_serial(sys.argv[1])

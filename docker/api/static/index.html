@@ -21,6 +21,7 @@
   <h1>Smart Parking System</h1>
   <p id="summary"></p>
   <p id="weather"></p>
+  <p id="pricing"></p>
 
   <div class="slots" id="slots"></div>
 
@@ -59,6 +60,9 @@
           (w.raining ? ", raining" : ", dry") +
           " | Rate: RM " + w.rate.toFixed(2) + " per minute" +
           (w.raining ? " (rain discount)" : "");
+          const p = await (await fetch("/pricing")).json();
+          document.getElementById("pricing").textContent =
+           "Current rate: RM " + p.rate.toFixed(2) + " per minute (" + p.reason + ")";      
     }
 
     refresh();

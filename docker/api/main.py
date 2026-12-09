@@ -2,12 +2,14 @@ import json
 import time
 import urllib.request
 import sqlite3
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 from fastapi import FastAPI
 from pydantic import BaseModel
 from fastapi.responses import FileResponse
+import holidays as pyholidays
 
 DB_PATH = "/data/parking.db"
+MY_TZ = timezone(timedelta(hours=8))          # Malaysia time
 
 app = FastAPI()
 
@@ -69,7 +71,7 @@ def add_event(e: Event):
     conn = get_db()
     conn.execute(
         "INSERT INTO events (time, type, pin, slot, fee) VALUES (?, ?, ?, ?, ?)",
-        (datetime.now().isoformat(timespec="seconds"), e.type, e.pin, e.slot, e.fee),
+        (datetime.now(MY_TZ).isoformat(timespec="seconds"), e.type, e.pin, e.slot, e.fee),
     )
     conn.commit()
     conn.close()
@@ -100,9 +102,11 @@ def list_slots():
     conn.close()
     return [dict(r) for r in rows]
 
+
 @app.get("/")
 def dashboard():
     return FileResponse("static/index.html")
+
 
 # ---------- external data: live weather (Open-Meteo, no API key) ----------
 WEATHER_URL = (
@@ -136,3 +140,46 @@ def weather():
         except Exception as err:
             return {"error": str(err)}
     return _weather_cache["data"]
+
+
+# ---------- external data: public holidays (offline "holidays" library) ----------
+_holiday_cache = {}
+
+
+def get_holidays(year):
+    """Return {date: name} for Malaysian public holidays."""
+    if year not in _holiday_cache:
+        _holiday_cache[year] = {
+            d.strftime("%Y-%m-%d"): name
+            for d, name in pyholidays.country_holidays("MY", years=year).items()
+        }
+    return _holiday_cache[year]
+
+
+@app.get("/holiday")
+def holiday(date: str | None = None):
+    # ?date=2026-12-25 lets you test a holiday without waiting for one
+    key = date or datetime.now(MY_TZ).strftime("%Y-%m-%d")
+    try:
+        days = get_holidays(int(key[:4]))
+    except Exception as err:
+        return {"error": str(err)}
+    year = int(key[:4])
+    all_days = {**get_holidays(year), **get_holidays(year + 1)}
+    upcoming = [{"date": d, "name": n} for d, n in sorted(all_days.items()) if d > key][:3]
+    return {"date": key, "is_holiday": key in days,
+            "name": days.get(key), "upcoming": upcoming}
+
+
+@app.get("/pricing")
+def pricing(date: str | None = None):
+    h = holiday(date)
+    w = weather()
+    rate, reason = BASE_RATE, "Standard rate"
+
+    if "error" not in w and w["raining"]:
+        rate, reason = w["rate"], "Rain discount (20%)"
+    if "error" not in h and h["is_holiday"]:
+        rate, reason = 0.0, "Public holiday: " + h["name"] + " (free)"
+
+    return {"rate": rate, "reason": reason, "holiday": h, "weather": w}
