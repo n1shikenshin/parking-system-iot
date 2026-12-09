@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html>
 <head>
@@ -19,6 +20,7 @@
 <body>
   <h1>Smart Parking System</h1>
   <p id="summary"></p>
+  <p id="weather"></p>
 
   <div class="slots" id="slots"></div>
 
@@ -48,6 +50,15 @@
         (e.pin ?? "") + "</td><td>" + (e.slot ?? "") + "</td><td>" +
         (e.fee ?? "") + "</td></tr>"
       ).join("");
+
+      // Weather information
+      const w = await (await fetch("/weather")).json();
+      document.getElementById("weather").textContent = w.error
+        ? "Weather unavailable"
+        : w.city + ": " + w.temperature + " °C" +
+          (w.raining ? ", raining" : ", dry") +
+          " | Rate: RM " + w.rate.toFixed(2) + " per minute" +
+          (w.raining ? " (rain discount)" : "");
     }
 
     refresh();

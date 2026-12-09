@@ -1,3 +1,6 @@
+import json
+import time
+import urllib.request
 import sqlite3
 from datetime import datetime
 from fastapi import FastAPI
@@ -100,3 +103,36 @@ def list_slots():
 @app.get("/")
 def dashboard():
     return FileResponse("static/index.html")
+
+# ---------- external data: live weather (Open-Meteo, no API key) ----------
+WEATHER_URL = (
+    "https://api.open-meteo.com/v1/forecast"
+    "?latitude=4.5975&longitude=101.0901"
+    "&current=temperature_2m,precipitation"
+)
+BASE_RATE = 0.50          # RM per simulated minute
+RAIN_DISCOUNT = 0.20      # 20% off while it is raining
+
+_weather_cache = {"time": 0, "data": None}
+
+
+@app.get("/weather")
+def weather():
+    # cache for 10 minutes so we don't call the API on every dashboard refresh
+    if time.time() - _weather_cache["time"] > 600 or _weather_cache["data"] is None:
+        try:
+            with urllib.request.urlopen(WEATHER_URL, timeout=5) as r:
+                cur = json.load(r)["current"]
+            raining = cur["precipitation"] > 0
+            rate = round(BASE_RATE * (1 - RAIN_DISCOUNT) if raining else BASE_RATE, 2)
+            _weather_cache["data"] = {
+                "city": "Ipoh",
+                "temperature": cur["temperature_2m"],
+                "precipitation": cur["precipitation"],
+                "raining": raining,
+                "rate": rate,
+            }
+            _weather_cache["time"] = time.time()
+        except Exception as err:
+            return {"error": str(err)}
+    return _weather_cache["data"]
