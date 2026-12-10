@@ -117,6 +117,10 @@
   .FREE .glyph { background: var(--green-soft); color: var(--green); }
   .OCC .glyph  { background: var(--red-soft); color: var(--red); }
   .glyph svg { width: 28px; height: 28px; }
+  .pinline { font-family: ui-monospace, Consolas, monospace; font-size: 15px; font-weight: 600;
+             letter-spacing: 3px; min-height: 36px; }
+  .pinline small { display: block; font-family: var(--font, Arial, sans-serif); letter-spacing: 0;
+                   font-size: 11px; font-weight: 500; color: var(--muted); }
 
   /* ---------- table ---------- */
   .scroll { max-height: 340px; overflow: auto; margin: 0 -6px; padding: 0 6px; }
@@ -216,6 +220,7 @@
           <span class="badge b-green right" id="slotBadge">-</span>
         </div>
         <div class="slots" id="slotGrid"></div>
+        <p style="color:var(--muted);font-size:12px;margin-top:12px">Admin view: PINs are shown for demo only.</p>
       </section>
 
       <!-- chart -->
@@ -413,6 +418,9 @@
           '<span class="badge ' + (s.state === "FREE" ? "b-green" : "b-red") + '">' +
           (s.state === "FREE" ? "Free" : "Occupied") + '</span></div>' +
           '<div class="glyph">' + (s.state === "FREE" ? "P" : CAR) + '</div>' +
+          '<div class="pinline">' +
+            (s.state === "OCC" && s.pin ? '<small>PIN (admin)</small>' + esc(s.pin) : '') +
+          '</div>' +
         '</div>').join("");
 
       /* chart */
